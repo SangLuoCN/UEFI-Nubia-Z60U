@@ -20,7 +20,7 @@ for file in "$EDK_TOOLS_PATH/Conf/tools_def.template" "$UNIXNU_ROOT/package/UniX
     test -f "$file" || { echo "Missing input: $file" >&2; exit 1; }
 done
 case "$(git -C Mu_Basecore rev-parse HEAD)" in
-    8cc5ccf60fce1949b2277dc97daacf4a8656952f|cfb93724a06ff86ff5ba971413368a7809ee42a5) ;;
+    cfb93724a06ff86ff5ba971413368a7809ee42a5) ;;
     *) echo "Unexpected Mu_Basecore revision. See docs/NX721J-embedded.md." >&2; exit 1 ;;
 esac
 mkdir -p "$CONF_PATH"

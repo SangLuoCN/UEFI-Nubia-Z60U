@@ -110,12 +110,26 @@ def check_fat(fat):
     require(clusters >= 65525 and (clusters+2)*4 <= fat_sectors*512, 'invalid FAT32 cluster count')
 
 
-def check_menu(path):
-    """Read the same volume and path used by UniXNULib, without mounting it."""
+def read_payload_file(path, name):
+    backend = os.environ.get('NX721J_FAT_BACKEND', 'python' if os.name == 'nt' else 'mtools')
+    if backend == 'python':
+        from pyfatfs.PyFatFS import PyFatFS
+        from fs.errors import FSError
+        try:
+            with PyFatFS(str(path), read_only=True) as volume:
+                return volume.readbytes('/EFI/UniXNU/' + name)
+        except FSError as exc:
+            raise ValueError(f'cannot read {name} from FAT: {exc}') from exc
+    require(backend == 'mtools', 'NX721J_FAT_BACKEND must be python or mtools')
     tool = shutil.which('mtype')
     require(tool, 'mtools: mtype not found')
+    return subprocess.check_output([tool, '-i', path, '::/EFI/UniXNU/'+name])
+
+
+def check_menu(path):
+    """Read the same volume and path used by UniXNULib, without mounting it."""
     def read(name):
-        return subprocess.check_output([tool, '-i', path, '::/EFI/UniXNU/'+name])
+        return read_payload_file(path, name)
     cfg = tomllib.loads(read('unixnu.toml').decode('utf8'))
     items = cfg.get('entry', [])
     require(cfg.get('version') == 1 and len(items) == 1, 'expected one NX721J probe entry')

@@ -1,0 +1,9 @@
+# Preserve mixed LF patch metadata and CRLF context matching Mu_Basecore.
+Resources/MuPatches/*.patch -text
+scripts/*.sh text eol=lf
+tools/*.sh text eol=lf
+*.dtb -text
+*.efi -text
+*.bmp -text
+*.bin -text
+scripts/*.cmd text eol=crlf

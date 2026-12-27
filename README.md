@@ -1,3 +1,5 @@
+> **Windows 全新构建** · [安装、拉取与一键构建菜单镜像](docs/NX721J-Windows.md) · [Windows 编译检查](https://github.com/SangLuoCN/UEFI-Nubia-Z60U/actions/workflows/nx721j-windows.yml)
+
 > **NX721J** — [内嵌 FAT 引导、构建与诊断](docs/NX721J-embedded.md)。Stage 1 测试使用独立配置，尚待真机验证。
 
 # Project Silicium UEFI for ARM64-Based Devices

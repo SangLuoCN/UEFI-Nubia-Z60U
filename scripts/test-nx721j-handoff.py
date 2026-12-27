@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Execute the packed ARM64 shim and DXE under Unicorn with mock EFI services.
-No ABL, SEC, BDS or real DiskIo/Fat driver is emulated. mtools reads the FAT.
+No ABL, SEC, BDS or real DiskIo/Fat driver is emulated. The host reads the FAT.
 """
 import argparse
 from pathlib import Path
 import struct
-import subprocess
 import tempfile
 import zlib
 from uuid import UUID
@@ -13,7 +12,7 @@ from uuid import UUID
 import pefile
 from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_CODE
 from unicorn.arm64_const import UC_ARM64_REG_X0, UC_ARM64_REG_PC, UC_ARM64_REG_LR, UC_ARM64_REG_SP
-from nx721j_embedded import PAGE, START, END, FD_BASE, FD_SIZE, ROOT, inspect, fvmain, require
+from nx721j_embedded import PAGE, START, END, FD_BASE, FD_SIZE, ROOT, inspect, fvmain, require, read_payload_file
 
 MAIL = 0xA7601000
 STOP = 0x120000
@@ -170,10 +169,10 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         disk = Path(tmp)/'volume.img'
         disk.write_bytes(memoryview(blob)[PAGE+FD_SIZE:])
-        config = subprocess.check_output(['mtype','-i',disk,'::/EFI/UniXNU/unixnu.toml'])
+        config = read_payload_file(disk, 'unixnu.toml')
         require(config, 'empty config')
     run_driver(cpu, box, efi, debug, config, blob[PAGE+FD_SIZE:PAGE+FD_SIZE+512])
-    print('PASS mtools: actual config read from',report['fat_bytes'],'FAT bytes')
+    print('PASS host FAT: actual config read from',report['fat_bytes'],'FAT bytes')
 
 
 if __name__ == '__main__':

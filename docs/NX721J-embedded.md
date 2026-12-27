@@ -58,20 +58,14 @@ Android v4 (4096 字节页，1584 字节头，ramdisk_size=0，signature_size=0)
 本机目录为 UEFI-Nubia-Z60U、UniXNU-Nubia-Z60U 和 UniXNU 并排。以下命令从 UEFI-Nubia-Z60U 执行。本地依赖已准备。重新克隆时用未修改的工作树，先按以下输入准备，再执行构建。调试版文件只用于本地验证。
 
 - UEFI 基线 c3684ab，设备基线 df60483。UniXNU 使用设备 CI 锁定的 d1559e69a1c181e68ecfe70a721bc0a436caf2e7，子模块 drivers/DarwinBoot 为 85332b317ee80898fc78939ea64e6ca52d3837a3。
-- UEFI 记录的 Mu_Basecore 8cc5ccf60fce1949b2277dc97daacf4a8656952f 在微软公开远端返回 not our ref。本次检出其历史基线及设备 unixnu.lock 共同指向的 cfb93724a06ff86ff5ba971413368a7809ee42a5，配合 Resources/MuPatches 内六个补丁，含 Gic-Spurious。此替代没有证明与缺失提交逐字节相同。使用替代版本会使本地 Mu_Basecore 检出与固件仓库的原始子模块指针不同。
-- 若需要从零准备依赖，在新克隆的 UEFI 仓库执行下面这段。现有本机工作区无需重新检出。独立的 UniXNU 仓库需另行检出上述版本并初始化 DarwinBoot。
-- Python 3.11+、pip-requirements.txt、原生 C/C++、make、LLVM（含 llvm-objcopy、llvm-nm、llvm-lib、lld-link、llvm-rc）、mtools。仿真另需 unicorn 2.1.4 与 pefile。本机用 Python 3.13、NDK r29 的 LLVM 21 CLANGPDB 和 Homebrew LLVM 工具，mtools 4.0.49。CLANG_BIN 指向带尾斜杠的工具目录。
+- Mu_Basecore 现已锁定到 cfb93724a06ff86ff5ba971413368a7809ee42a5，与设备仓库 unixnu.lock 一致。原来的 8cc5ccf 无法从公开远端取得。固件仍使用 Resources/MuPatches 中六份补丁。
+- Windows 请直接使用[全新构建指南](NX721J-Windows.md)。macOS 和 Linux 需要 Python 3.12 或 3.13、原生编译器、make、LLVM 和 mtools。以下命令在全新克隆的固件仓库中执行，设备仓库位于同一父目录。
 
 ```sh
-git submodule update --init --depth 1 Common/Mu Common/Mu_OEM_Sample Silicium-ACPI Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl
-git submodule init Mu_Basecore
-git clone --no-checkout --depth 1 https://github.com/microsoft/mu_basecore.git Mu_Basecore
-git -C Mu_Basecore fetch --depth 1 origin cfb93724a06ff86ff5ba971413368a7809ee42a5
-git -C Mu_Basecore checkout --detach FETCH_HEAD
-git -C Mu_Basecore submodule update --init --depth 1 \
-  BaseTools/Source/C/BrotliCompress/brotli MdeModulePkg/Library/BrotliCustomDecompressLib/brotli \
-  MdePkg/Library/BaseFdtLib/libfdt MdePkg/Library/MipiSysTLib/mipisyst \
-  MdeModulePkg/Universal/RegularExpressionDxe/oniguruma SecurityPkg/DeviceSecurity/SpdmLib/libspdm
+python3 -m venv .local-build/venv
+. .local-build/venv/bin/activate
+python3 -m pip install -r requirements-nx721j.txt
+python3 scripts/prepare-nx721j.py
 ```
 
 ### 构建与打包

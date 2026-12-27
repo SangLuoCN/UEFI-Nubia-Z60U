@@ -1,0 +1,58 @@
+name: NX721J Windows Stage 1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Mu_Basecore'
+      - '.gitmodules'
+      - '.gitattributes'
+      - '.github/workflows/nx721j-windows.yml'
+      - 'Platforms/ZTE/nx721jPkg/**'
+      - 'BootShim/**'
+      - 'Resources/MuPatches/**'
+      - 'scripts/**'
+      - 'requirements-nx721j.txt'
+      - 'tools/**'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check out clean sources under a short path
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory C:\nx | Out-Null
+          Set-Location C:\nx
+          git init -q UEFI-Nubia-Z60U
+          git -C UEFI-Nubia-Z60U remote add origin "https://github.com/$env:GITHUB_REPOSITORY.git"
+          git -C UEFI-Nubia-Z60U fetch --depth 1 origin $env:GITHUB_SHA
+          git -C UEFI-Nubia-Z60U checkout --detach FETCH_HEAD
+          git init -q UniXNU-Nubia-Z60U
+          git -C UniXNU-Nubia-Z60U remote add origin https://github.com/SangLuoCN/UniXNU-Nubia-Z60U.git
+          git -C UniXNU-Nubia-Z60U fetch --depth 1 origin 72ab7e64b775acad338cbdad197e3c322510b4bf
+          git -C UniXNU-Nubia-Z60U checkout --detach FETCH_HEAD
+      - name: Compile AArch64 UEFI and build both FAT menu images
+        shell: cmd
+        working-directory: C:\nx\UEFI-Nubia-Z60U
+        run: call scripts\build-nx721j-windows.cmd
+      - name: Confirm patch cleanup and output integrity
+        working-directory: C:\nx\UEFI-Nubia-Z60U
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          git -C Mu_Basecore diff --exit-code
+          git diff --exit-code
+          Get-FileHash Build\nx721j-stage1\*.img -Algorithm SHA256
