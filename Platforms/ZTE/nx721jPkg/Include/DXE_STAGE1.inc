@@ -26,6 +26,9 @@
 
   INF SiliciumPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
   INF nx721jPkg/Drivers/Nx721jStage1Dxe/Nx721jStage1Dxe.inf
+!if $(NX721J_EMBEDDED) == 1
+  INF nx721jPkg/Drivers/Nx721jBootMemoryDxe/Nx721jEmbeddedDxe.inf
+!endif
   INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
 
   INF EmbeddedPkg/SimpleTextInOutSerial/SimpleTextInOutSerial.inf

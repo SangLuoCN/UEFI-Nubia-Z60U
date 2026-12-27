@@ -19,9 +19,19 @@ APRIORI DXE {
   INF SiliciumPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
   INF nx721jPkg/Drivers/Nx721jStage1Dxe/Nx721jStage1Dxe.inf
 
+!if $(NX721J_EMBEDDED) == 1
+  # Complete the binding stack before the in-memory disk is installed.
+  INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
+  INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+  INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+  INF FatPkg/EnhancedFatDxe/Fat.inf
+  INF nx721jPkg/Drivers/Nx721jBootMemoryDxe/Nx721jEmbeddedDxe.inf
+!endif
   INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
   INF MdeModulePkg/Universal/PrintDxe/PrintDxe.inf
+!if $(NX721J_EMBEDDED) == 0
   INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
+!endif
   INF EmbeddedPkg/SimpleTextInOutSerial/SimpleTextInOutSerial.inf
   INF MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
   INF MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf

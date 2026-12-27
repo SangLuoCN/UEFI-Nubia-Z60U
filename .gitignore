@@ -11,3 +11,9 @@ BootShim/BootShimProbe-*.elf
 
 Mu-*.*
 *:Zone.Identifier
+
+# Local diagnostic files and private device inputs
+/.idea/
+/.local-build/
+/inputs/
+/Z60U-output/

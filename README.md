@@ -1,3 +1,5 @@
+> **NX721J** — [内嵌 FAT 引导、构建与诊断](docs/NX721J-embedded.md)。Stage 1 测试使用独立配置，尚待真机验证。
+
 # Project Silicium UEFI for ARM64-Based Devices
 
 [![Documentation](https://img.shields.io/badge/docs-unixnu.com-2A5BD7?logo=readthedocs&logoColor=white)](https://unixnu.com)

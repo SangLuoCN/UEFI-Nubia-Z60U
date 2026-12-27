@@ -8,6 +8,8 @@
 
 [Sources]
   Nx721jBootMemoryDxe.c
+  Nx721jRamdisk.c
+  Nx721jRamdisk.h
   Nx721jPayloadIdentity.h
 
 [Packages]

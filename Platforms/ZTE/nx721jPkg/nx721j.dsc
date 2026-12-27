@@ -31,6 +31,9 @@
   # 1 = load the NX721J stock vendor hardware chain after the Stage 1 proof.
   NX721J_VENDOR_HW               = 0
 
+  # Embedded FAT via Info_Blk is exclusive to the non-vendor Stage 1 build.
+  NX721J_EMBEDDED                = 0
+
   # 0 = known-good display-only Stage 1.
   # 1 = add only the Qualcomm storage dependency closure for UFS probing.
   NX721J_UFS_TEST                = 0
@@ -118,7 +121,11 @@
 [Components]
   # Stage 1 proof driver.  The FDF APRIORI/DXE lists control dispatch order.
   nx721jPkg/Drivers/Nx721jStage1Dxe/Nx721jStage1Dxe.inf
+!if $(NX721J_EMBEDDED) == 1
+  nx721jPkg/Drivers/Nx721jBootMemoryDxe/Nx721jEmbeddedDxe.inf
+!else
   nx721jPkg/Drivers/Nx721jBootMemoryDxe/Nx721jBootMemoryDxe.inf
+!endif
 
   # Official UniXNU firmware integration.  These are public boot-layer
   # components; no Ace5/giulia hardware binaries are used here.

@@ -44,6 +44,7 @@ class BuildContext:
     device_model:      int
     build_mode:        str
     enable_secureboot: bool
+    nx721j_embedded:   bool
     nx721j_ufs_test:   bool
     nx721j_vendor_hw:  bool
     nx721j_zte_config: bool
@@ -83,6 +84,7 @@ def parse_arguments () -> BuildContext:
     parser.add_argument ("-m", "--model",             type=int, default=0,                                       help="Defines the Release Type of the Build.")
     parser.add_argument ("-r", "--release",           type=str, default="RELEASE", choices=["RELEASE", "DEBUG"], help="Defines the Model Type of the Selected Target Device.")
     parser.add_argument ("-s", "--enable-secureboot", action="store_true",                                       help="Enables Secure Boot.")
+    parser.add_argument ("--nx721j-embedded", action="store_true", help="NX721J Stage 1 embedded FAT firmware only. Use scripts/package-nx721j-embedded.py next.")
     parser.add_argument ("--nx721j-ufs-test",          action="store_true",                                       help="Enables the NX721J read-only UFS dependency test build.")
     parser.add_argument ("--nx721j-vendor-hw",         action="store_true",                                       help="Enables the full NX721J Qualcomm vendor hardware chain.")
     parser.add_argument ("--nx721j-zte-config",        action="store_true",                                       help="Enables NX721J ztecfg/logfs/board consumers after UFS is proven.")
@@ -94,12 +96,18 @@ def parse_arguments () -> BuildContext:
     # Parse Script Arguments
     args = parser.parse_args ()
 
+    if args.nx721j_embedded and (args.device != "nx721j" or args.nx721j_ufs_test or
+                               args.nx721j_vendor_hw or args.nx721j_zte_config or
+                               args.nx721j_stock_runtime or args.dtb is not None):
+        parser.error("--nx721j-embedded is Stage 1 only. Pass the board DTB at packaging time.")
+
     # Return Class
     return BuildContext (
         device            = args.device,
         device_model      = args.model,
         build_mode        = args.release,
         enable_secureboot = args.enable_secureboot,
+        nx721j_embedded   = args.nx721j_embedded,
         nx721j_ufs_test   = args.nx721j_ufs_test,
         nx721j_vendor_hw  = args.nx721j_vendor_hw,
         nx721j_zte_config = args.nx721j_zte_config,
@@ -298,6 +306,7 @@ def compile_uefi (ctx: BuildContext, fd_config: dict, script_path: Path) -> bool
         f"FD_SIZE={fd_size}",
         f"FD_BLOCKS={fd_blocks}",
         f"DEVICE_MODEL={ctx.device_model}",
+        f"NX721J_EMBEDDED={int(ctx.nx721j_embedded)}",
         f"NX721J_UFS_TEST={int(ctx.nx721j_ufs_test)}",
         f"NX721J_VENDOR_HW={int(ctx.nx721j_vendor_hw)}",
         f"NX721J_ZTE_CONFIG={int(ctx.nx721j_zte_config)}",
@@ -561,7 +570,12 @@ def main ():
         sys.exit (1)
 
     # Delete Old Build Files
-    cleanup_old_build (ctx.device, ctx.device_model, ctx.cleanup)
+    if ctx.nx721j_embedded:
+        # The standalone packer has its own scratch area. Keep previous images.
+        if ctx.cleanup:
+            shutil.rmtree (BUILD_PATH / "nx721jPkg", ignore_errors=True)
+    else:
+        cleanup_old_build (ctx.device, ctx.device_model, ctx.cleanup)
 
     # Remove Mu_Basecore Patches
     for patch_name in ["AsmMacroLib.patch", "Auth-Service.patch", "Boot-Manager.patch", "Gic-Spurious.patch", "Timer.patch", "Usb-Bus.patch"]:
@@ -576,7 +590,7 @@ def main ():
     boot_shim_present = "boot_shim" in config_data
 
     # Compile Boot Shim
-    if boot_shim_present:
+    if boot_shim_present and not ctx.nx721j_embedded:
         if not compile_boot_shim (config_data.get ("boot_shim"), config_data.get ("uefi_fd")):
             sys.exit (1)
 
@@ -593,6 +607,10 @@ def main ():
     # Compile Device UEFI
     if not compile_uefi (ctx, fd_config, device_script_path):
         sys.exit (1)
+
+    if ctx.nx721j_embedded:
+        logger.info ("Stage 1 FD ready. Run scripts/package-nx721j-embedded.py with the NX721J FAT and stock header.")
+        return
 
     # Create Output Image
     if not create_output_image (ctx, config_data, boot_shim_present):
