@@ -42,7 +42,7 @@ jobs:
           git -C UEFI-Nubia-Z60U checkout --detach FETCH_HEAD
           git init -q UniXNU-Nubia-Z60U
           git -C UniXNU-Nubia-Z60U remote add origin https://github.com/SangLuoCN/UniXNU-Nubia-Z60U.git
-          git -C UniXNU-Nubia-Z60U fetch --depth 1 origin 72ab7e64b775acad338cbdad197e3c322510b4bf
+          git -C UniXNU-Nubia-Z60U fetch --depth 1 origin 610f5725224de3a4579f1fedb4b1c649e705b5e6
           git -C UniXNU-Nubia-Z60U checkout --detach FETCH_HEAD
       - name: Compile AArch64 UEFI and build both FAT menu images
         shell: cmd
